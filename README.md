@@ -1,75 +1,121 @@
-Joint Network Slicing, Routing, and In-Network Computing (WF-JSRIN)
+# Joint Network Slicing, Routing, and In-Network Computing for Energy-Efficient 6G
 
-This repo implements the problem studied in the paper: joint network slicing, routing, and in-network computing to (i) maximize accepted users and (ii) minimize energy/cost, under E2E delay and capacity constraints.
+[![IEEE WCNC 2024](https://img.shields.io/badge/IEEE-WCNC%202024-00629B)](https://doi.org/10.1109/WCNC57260.2024.10571186)
+[![Python](https://img.shields.io/badge/Python-Network%20Simulation-3776AB)](https://www.python.org/)
+[![Optimization](https://img.shields.io/badge/Optimization-SCIP-16803C)](https://www.scipopt.org/)
+[![arXiv](https://img.shields.io/badge/arXiv-2401.06306-B31B1B)](https://arxiv.org/abs/2401.06306)
 
-What’s inside
+Research code accompanying the paper presented at the **2024 IEEE Wireless Communications and Networking Conference (WCNC)**.
 
-MILP (Optimal) with PySCIPOpt
+**Authors:** Zeinab Sasan, Masoud Shokrnezhad, Siavash Khorsandi, and Tarik Taleb.
 
-Two variants:
+[Published paper (DOI)](https://doi.org/10.1109/WCNC57260.2024.10571186) · [Preprint](https://arxiv.org/abs/2401.06306)
 
-Opt-IN: allows in-network computation on intermediate nodes
+## Research overview
 
-Opt-C: cloud-only (all processing at the cloud node)
+This project investigates the joint allocation of communication and computing resources in sliced 6G networks. It compares centralized cloud processing with in-network computation, aiming to admit more service requests while limiting energy and resource costs and respecting end-to-end delay and capacity constraints.
 
-WF-JSRIN (Heuristic): fast, near-optimal water-filling–based algorithm
+The simulation combines network topology modeling, service-demand generation, mathematical optimization, and heuristic resource allocation.
 
-Random: baseline allocator
+## Simulation workflow
 
+```mermaid
+flowchart TD
+    A["Network topology and resource constraints"] --> B["Slice and user demand generation"]
+    B --> C["Candidate paths"]
+    C --> D["Opt-IN / Opt-C (MILP)"]
+    C --> E["WF-JSRIN (heuristic)"]
+    C --> F["Random baseline"]
+    D --> G["Performance comparison"]
+    E --> G
+    F --> G
+    G --> H["Accepted users · Energy/cost · Bandwidth · Runtime"]
+```
 
-Objective: maximize accepted users – total energy/cost.
+## Algorithms
 
-Code map (typical)
+| Method | Description |
+| :--- | :--- |
+| **Opt-IN** | MILP benchmark allowing computation at intermediate network nodes |
+| **Opt-C** | MILP benchmark restricting processing to the cloud |
+| **WF-JSRIN** | Water-filling-based heuristic for joint resource allocation |
+| **Random** | Randomized resource-allocation baseline |
 
-static_graph() – build base (in-network) graph with capacities/delays/costs
+## Getting started
 
-cloud_graph(G) – cloud-only variant (Opt-C)
+### Prerequisites
 
-slice_generator(G, M, users_per_slice) – make users & all simple paths (src=1 → cloud=4)
+- Python 3.8 or later (as specified in the original repository documentation)
+- NetworkX
+- PySCIPOpt with a compatible SCIP installation
 
-solve_ec_model(G, slices, f) – MILP (Opt-IN / Opt-C depending on graph)
+### Installation
 
-solve_heuristic(G, slices, f) – WF-JSRIN
-
-solve_random(G, slices, f) – baseline
-
-Results are appended to output3.txt (accepted users, total cost/energy, bandwidth, runtime).
-
-
-
-Requirements
-
-Python 3.8+
-
-networkx
-
-pyscipopt (needs SCIP installed/configured)
-
-Standard libs: random, time, itertools
-
-
-Install (example):
-
+```bash
+git clone https://github.com/zsasan/wcnc2024.git
+cd wcnc2024
 python -m venv .venv
-source .venv/bin/activate           # Windows: .venv\Scripts\activate
-pip install networkx pyscipopt      # after installing SCIP
+```
 
-Quick start
+Activate the environment:
+
+```bash
+# Linux / macOS
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+Install the Python dependencies:
+
+```bash
+python -m pip install networkx pyscipopt
+```
+
+If PySCIPOpt installation fails, see its [installation guide](https://pyscipopt.readthedocs.io/en/latest/install.html) for platform-specific SCIP requirements.
+
+### Run the simulation
+
+```bash
 python main.py
+```
 
+The script generates the network and service demands, evaluates the four allocation approaches, and records the performance metrics in a text output file.
 
-What it does:
+## Code organization
 
-Builds graphs, generates slices/users/paths
+| Function | Responsibility |
+| :--- | :--- |
+| `static_graph()` | Construct the in-network topology and resource parameters |
+| `cloud_graph(G)` | Build the cloud-only topology variant |
+| `slice_generator(G, M, users_per_slice)` | Generate slices, users, and candidate paths |
+| `solve_ec_model(G, slices, f)` | Solve the MILP formulation |
+| `solve_heuristic(G, slices, f)` | Run the proposed WF-JSRIN heuristic |
+| `solve_random(G, slices, f)` | Run the randomized baseline |
 
-Runs Opt-IN, Opt-C, WF-JSRIN, Random
+## Performance metrics
 
-Writes metrics to output.txt
+- Number of accepted users
+- Total energy/resource cost
+- Bandwidth usage
+- Execution time
 
+For the mathematical formulation, experimental settings, and published evaluation, please refer to the paper linked above.
 
+## Citation
 
-Citation
+If you use this code in your research, please cite:
 
-If you use this code, please cite the paper:
-
-Sasan, Zeinab, et al. "Joint network slicing, routing, and in-network computing for energy-efficient 6g." 2024 IEEE Wireless Communications and Networking Conference (WCNC). IEEE, 2024.
+```bibtex
+@inproceedings{sasan2024joint,
+  author    = {Sasan, Zeinab and Shokrnezhad, Masoud and
+               Khorsandi, Siavash and Taleb, Tarik},
+  title     = {Joint Network Slicing, Routing, and In-Network Computing
+               for Energy-Efficient 6G},
+  booktitle = {2024 IEEE Wireless Communications and Networking Conference (WCNC)},
+  year      = {2024},
+  pages     = {1--6},
+  doi       = {10.1109/WCNC57260.2024.10571186}
+}
+```
